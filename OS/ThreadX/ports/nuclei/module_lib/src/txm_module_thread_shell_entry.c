@@ -38,9 +38,12 @@
 TXM_MODULE_THREAD_ENTRY_INFO    *_txm_module_entry_info;
 
 
-/* Define the dispatch function pointer used in the module implementation.  */
+/* Define the dispatch function pointer used in the module implementation.
+   Parameters and return value are ALIGN_TYPE (pointer-sized) so that module
+   calls can pass 64-bit pointers/values across the kernel boundary, matching
+   the declaration in txm_module.h.  ULONG is intentionally 32-bit on RV64.  */
 
-ULONG                           (*_txm_module_kernel_call_dispatcher)(ULONG kernel_request, ULONG param_1, ULONG param_2, ULONG param3);
+ALIGN_TYPE                      (*_txm_module_kernel_call_dispatcher)(ULONG kernel_request, ALIGN_TYPE param_1, ALIGN_TYPE param_2, ALIGN_TYPE param3);
 
 
 /* Define the startup code that clears the uninitialized global data and sets up the

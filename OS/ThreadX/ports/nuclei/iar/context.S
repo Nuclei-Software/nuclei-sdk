@@ -9,6 +9,26 @@
 
 #define portCONTEXT_SIZE    ( portRegNum * REGBYTES )
 
+/*  Byte offsets of the TX_THREAD fields touched by this file.
+ *
+ *  On this port LONG/ULONG are deliberately 32-bit on BOTH RV32 and RV64
+ *  (ThreadX ABI requirement, see tx_port.h), while pointers are XLEN.  The
+ *  first fields of TX_THREAD are therefore laid out as:
+ *
+ *      byte  0 : tx_thread_id          (ULONG)  - 4 bytes
+ *      byte  4 : tx_thread_run_count   (ULONG)  - 4 bytes
+ *      byte  8 : tx_thread_stack_ptr   (VOID *) - XLEN (4 on RV32, 8 on RV64)
+ *      byte 16 : tx_thread_stack_start (VOID *)
+ *      byte 24 : tx_thread_stack_end   (VOID *)
+ *
+ *  So tx_thread_run_count is at byte offset 4 and tx_thread_stack_ptr at byte
+ *  offset 8 on BOTH RV32 and RV64.  These are NOT written as
+ *  "1 * REGBYTES" / "2 * REGBYTES" any more: that only happened to be correct
+ *  while ULONG was pointer-sized on RV64 (stack_ptr was at offset 16 then).
+ *  Keep in sync with struct TX_THREAD_STRUCT in tx_api.h.  */
+#define TX_THREAD_RUN_COUNT_OFFSET      4
+#define TX_THREAD_STACK_PTR_OFFSET      8
+
     EXTERN _tx_thread_current_ptr
     EXTERN _tx_thread_execute_ptr
     EXTERN CSTACK$$Limit
@@ -49,11 +69,14 @@ _tx_thread_schedule_ready:
 
     /* Increment the run count for this thread.  */
     /* _tx_thread_current_ptr -> tx_thread_run_count++;  */
-    LOAD  t0, 1  * REGBYTES(a0)
+    lw    t0, TX_THREAD_RUN_COUNT_OFFSET(a0)
     addi  t0, t0, 1
-    STORE t0, 1 * REGBYTES(a0)
+    sw    t0, TX_THREAD_RUN_COUNT_OFFSET(a0)
 
-    LOAD sp, 2  * REGBYTES(a0)      /* Read sp from _tx_thread_execute_ptr -> tx_thread_stack_ptr */
+    /* Read sp from _tx_thread_execute_ptr -> tx_thread_stack_ptr.
+       Offset is 8 because the two ULONG fields ahead of it (tx_thread_id and
+       tx_thread_run_count, 4 bytes each) occupy byte 0..7.  */
+    LOAD sp, TX_THREAD_STACK_PTR_OFFSET(a0)
     /* Pop PC from stack and set MEPC */
     LOAD t0,  0  * REGBYTES(sp)
     csrw CSR_MEPC, t0
@@ -141,7 +164,7 @@ eclic_msip_handler:
     LOAD t0, 0(t0)
     beqz t0, _tx_thread_switch
     /* Store sp to task stack to _tx_thread_current_ptr -> tx_thread_stack_ptr */
-    STORE sp, 2 * REGBYTES(t0)
+    STORE sp, TX_THREAD_STACK_PTR_OFFSET(t0)
     /* Store last pc to thread stack */
     csrr t0, CSR_MEPC
     STORE t0, 0(sp)
@@ -161,7 +184,7 @@ _tx_thread_switch:
     la t0, _tx_thread_current_ptr
     LOAD t0, 0(t0)
     beqz t0, _tx_thread_restore_switch
-    LOAD sp, 2 * REGBYTES(t0)
+    LOAD sp, TX_THREAD_STACK_PTR_OFFSET(t0)
 _tx_thread_restore_switch:
 
     /* Pop PC from stack and set MEPC */

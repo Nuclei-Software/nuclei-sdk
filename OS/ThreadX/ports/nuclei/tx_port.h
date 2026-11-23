@@ -83,15 +83,49 @@ typedef char                                    CHAR;
 typedef unsigned char                           UCHAR;
 typedef int                                     INT;
 typedef unsigned int                            UINT;
-typedef long                                    LONG;
-typedef unsigned long                           ULONG;
+
+/* IMPORTANT: On this RV64 port LONG/ULONG are intentionally 32-bit (int /
+ * unsigned int), NOT 64-bit.  ThreadX's internal data model requires LONG
+ * and ULONG to be exactly 4 bytes so that control-block layouts, queue
+ * message sizes, and the binary API remain identical to all other ThreadX
+ * ports.  Use ULONG64 for 64-bit values.  (See upstream threadx issue #520
+ * and the fix in upstream PR #534 / PR #536.)  */
+typedef int                                     LONG;
+typedef unsigned int                            ULONG;
 typedef unsigned long long                      ULONG64;
 typedef short                                   SHORT;
 typedef unsigned short                          USHORT;
 #define ULONG64_DEFINED
 
+/* ALIGN_TYPE must be at least 32-bits and large enough to hold a pointer.
+   On RV64 ULONG is intentionally 32-bit, so define ALIGN_TYPE explicitly as
+   64-bit (as the upstream risc-v64 port does).  On RV32 leave it undefined so
+   that tx_api.h defaults it to ULONG, exactly like the upstream risc-v32
+   port.  */
+#if defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 8)
 #define ALIGN_TYPE_DEFINED
-#define ALIGN_TYPE                              ULONG
+typedef unsigned long long                      ALIGN_TYPE;
+#endif
+
+#if defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 8)
+/* On RV64 ULONG is 32-bit but pointers are 64-bit.  Store the thread pointer
+ * in the internal timer's VOID * extension field so _tx_thread_timeout can
+ * recover it without truncation.  This mirrors the win64 port.  On RV32 ULONG
+ * already holds a pointer, so keep the default (parameter-based) mechanism to
+ * avoid changing the TX_THREAD/TX_TIMER_INTERNAL layout.  */
+#define TX_TIMER_INTERNAL_EXTENSION             VOID    *tx_timer_internal_extension_ptr;
+
+/* TX_TIMER_EXTENSION_PTR_DEFINED signals to portable code (e.g. tests) that
+ * the timer extension pointer mechanism is in use on this port.  */
+#define TX_TIMER_EXTENSION_PTR_DEFINED
+
+#define TX_THREAD_CREATE_TIMEOUT_SETUP(t)       (t) -> tx_thread_timer.tx_timer_internal_timeout_function =  &(_tx_thread_timeout);            \
+                                                (t) -> tx_thread_timer.tx_timer_internal_timeout_param =     0;                                \
+                                                (t) -> tx_thread_timer.tx_timer_internal_extension_ptr =     (VOID *) (t);
+
+#define TX_THREAD_TIMEOUT_POINTER_SETUP(t)      TX_PARAMETER_NOT_USED(timeout_input);                                                         \
+                                                (t) =  (TX_THREAD *) _tx_timer_expired_timer_ptr -> tx_timer_internal_extension_ptr;
+#endif
 
 /* Define the priority levels for ThreadX.  Legal values range
    from 32 to 1024 and MUST be evenly divisible by 32.  */
@@ -386,8 +420,7 @@ extern  CHAR                    _tx_version_id[];
             (mutex_ptr -> tx_mutex_suspension_list != TX_NULL))            \
         {                                                                  \
             test_forced_mutex_timeout =  0;                                \
-            _tx_thread_timeout((ULONG)                                     \
-                mutex_ptr -> tx_mutex_suspension_list);                    \
+            _tx_thread_wait_abort(mutex_ptr -> tx_mutex_suspension_list);  \
         }                                                                  \
     } while (0);
 

@@ -27,11 +27,12 @@
     la t0, _tx_thread_system_state
     csrr t1, CSR_MHARTID
     andi t1, t1, CFG_SOC_LOCAL_HARTID_MASK
-    slli t1, t1, LOG_REGBYTES
+    /* _tx_thread_system_state[] is an array of 32-bit ULONG.  */
+    slli t1, t1, 2
     add t0, t0, t1
-    LOAD t2, 0(t0)
+    lw t2, 0(t0)
     addi t2, t2, \delta
-    STORE t2, 0(t0)
+    sw t2, 0(t0)
 .endm
 
 /**

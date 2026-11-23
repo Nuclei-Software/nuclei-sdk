@@ -161,6 +161,9 @@ The following extensions must also be defined in tx_port.h:
 
 /* Define offset adjustments according to the compiler used to build the module.  */
 
+/* These are field offsets inside the module preamble.  The preamble is an
+   array of ThreadX ULONG fields, so the offsets scale with sizeof(ULONG)
+   (32-bit), not with the pointer size.  */
 #define TXM_MODULE_IAR_SHELL_ADJUST             (6 * sizeof(ULONG))
 #define TXM_MODULE_IAR_START_ADJUST             (7 * sizeof(ULONG))
 #define TXM_MODULE_IAR_STOP_ADJUST              (8 * sizeof(ULONG))
@@ -234,8 +237,8 @@ typedef struct TXM_MODULE_MANAGER_MEMORY_FAULT_INFO_STRUCT
 
 #define TXM_MODULE_MANAGER_CHECK_CODE_ALIGNMENT(module_location, code_alignment)    \
     {                                                                               \
-        ULONG   temp;                                                               \
-        temp =  (ULONG) module_location;                                            \
+        ALIGN_TYPE  temp;                                                           \
+        temp =  (ALIGN_TYPE) module_location;                                       \
         temp =  temp & (code_alignment - 1);                                        \
         if (temp)                                                                   \
         {                                                                           \

@@ -22,9 +22,10 @@
  */
 .macro UPDATE_THREADX_SYSTEM_STATE delta
     la t0, _tx_thread_system_state
-    LOAD t1, 0(t0)
+    /* _tx_thread_system_state is a 32-bit ULONG.  */
+    lw t1, 0(t0)
     addi t1, t1, \delta
-    STORE t1, 0(t0)
+    sw t1, 0(t0)
 .endm
 
 /**
