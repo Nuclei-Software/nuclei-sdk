@@ -1,12 +1,19 @@
+/***************************************************************************/
+/* Copyright (c) 2024 Microsoft Corporation                                */
+/* Copyright (c) 2026 Eclipse ThreadX contributors                         */
+/*                                                                         */
+/* This program and the accompanying materials are made available under    */
+/* the terms of the MIT License which is available at                      */
+/* https://opensource.org/licenses/MIT.                                    */
+/*                                                                         */
+/* SPDX-License-Identifier: MIT                                            */
+/***************************************************************************/
+
 /* This test is designed to test error detection for simple memory block operations.  */
-   
+
 #include   <stdio.h>
 #include   "tx_api.h"
-
-#define TEST_BLOCK_MEMORY_PAYLOAD_SIZE          100
-#define TEST_BLOCK_MEMORY_BLOCK_COUNT           3
-#define TEST_BLOCK_MEMORY_ALIGNED_BLOCK_SIZE    ((((TEST_BLOCK_MEMORY_PAYLOAD_SIZE) + sizeof(ALIGN_TYPE) - 1) / sizeof(ALIGN_TYPE)) * sizeof(ALIGN_TYPE))
-#define TEST_BLOCK_MEMORY_POOL_BYTES            ((TEST_BLOCK_MEMORY_ALIGNED_BLOCK_SIZE + sizeof(UCHAR *)) * TEST_BLOCK_MEMORY_BLOCK_COUNT)
+#include   "threadx_test_port.h"
 
 static unsigned long   thread_0_counter =  0;
 static TX_THREAD       thread_0;
@@ -48,24 +55,24 @@ INT     status;
     /* Put system definition stuff in here, e.g. thread creates and other assorted
        create information.  */
 
-    status =  tx_thread_create(&thread_0, "thread 0", thread_0_entry, 1,  
-            pointer, TEST_STACK_SIZE_PRINTF, 
+    status =  tx_thread_create(&thread_0, "thread 0", thread_0_entry, 1,
+            pointer, TEST_STACK_SIZE_PRINTF,
             17, 17, 100, TX_AUTO_START);
     pointer = pointer + TEST_STACK_SIZE_PRINTF;
 
     /* Create block pool 0.  */
-    status =  tx_block_pool_create(&pool_0, "pool 0", TEST_BLOCK_MEMORY_PAYLOAD_SIZE, pointer, TEST_BLOCK_MEMORY_POOL_BYTES);
-    pointer = pointer + TEST_BLOCK_MEMORY_POOL_BYTES;
+    status =  tx_block_pool_create(&pool_0, "pool 0", 100, pointer, TX_TEST_BLOCK_POOL_BYTES(100, 3));
+    pointer = pointer + TX_TEST_BLOCK_POOL_BYTES(100, 3);
 
 #ifndef TX_DISABLE_ERROR_CHECKING   /* skip this test and pretend it passed */
 
     /* Create block pool again to get pool_ptr error.  */
-    status =  tx_block_pool_create(&pool_0, "pool 0", TEST_BLOCK_MEMORY_PAYLOAD_SIZE, pointer, TEST_BLOCK_MEMORY_POOL_BYTES);
+    status =  tx_block_pool_create(&pool_0, "pool 0", 100, pointer, TX_TEST_BLOCK_POOL_BYTES(100, 3));
     if (status != TX_POOL_ERROR)
         return;
 
     /* Create block pool with NULL pointer.  */
-    status =  tx_block_pool_create(TX_NULL, "pool 0", TEST_BLOCK_MEMORY_PAYLOAD_SIZE, pointer, TEST_BLOCK_MEMORY_POOL_BYTES);
+    status =  tx_block_pool_create(TX_NULL, "pool 0", 100, pointer, TX_TEST_BLOCK_POOL_BYTES(100, 3));
     if (status != TX_POOL_ERROR)
     {
 
@@ -74,7 +81,7 @@ INT     status;
     }
 
     /* Create block pool pointer if NULL start.  */
-    status =  tx_block_pool_create(&pool_1, "pool 0", TEST_BLOCK_MEMORY_PAYLOAD_SIZE, NULL, TEST_BLOCK_MEMORY_POOL_BYTES);
+    status =  tx_block_pool_create(&pool_1, "pool 0", 100, NULL, TX_TEST_BLOCK_POOL_BYTES(100, 3));
     if (status != TX_PTR_ERROR)
     {
 
@@ -133,11 +140,11 @@ INT     i;
 
 #ifndef TX_DISABLE_ERROR_CHECKING   /* skip this test and pretend it passed */
 
-    status =  tx_block_pool_create(&pool_1, "pool 1", TEST_BLOCK_MEMORY_PAYLOAD_SIZE, pointer, TEST_BLOCK_MEMORY_POOL_BYTES);
-    pointer = pointer + TEST_BLOCK_MEMORY_POOL_BYTES;
+    status =  tx_block_pool_create(&pool_1, "pool 1", 100, pointer, TX_TEST_BLOCK_POOL_BYTES(100, 3));
+    pointer = pointer + TX_TEST_BLOCK_POOL_BYTES(100, 3);
 
     /* Attempt to create a pool with an invalid size.  */
-    status =  _txe_block_pool_create(&pool_2, "pool 2", TEST_BLOCK_MEMORY_PAYLOAD_SIZE, pointer, TEST_BLOCK_MEMORY_POOL_BYTES, 777777);
+    status =  _txe_block_pool_create(&pool_2, "pool 2", 100, pointer, TX_TEST_BLOCK_POOL_BYTES(100, 3), 777777);
     if (status != TX_POOL_ERROR)
     {
 
@@ -165,7 +172,7 @@ INT     i;
         printf("ERROR #8\n");
         test_control_return(1);
     }
-    
+
     /* Allocate with bad pool pointer.  */
     pool_2.tx_block_pool_id =  0;
     status =  tx_block_allocate(&pool_2, (VOID **) TX_NULL, TX_NO_WAIT);
@@ -384,7 +391,7 @@ INT     i;
     thread_0_counter++;
 
 #endif  /* TX_DISABLE_ERROR_CHECKING */
-    
+
     /* All is good!  */
     printf("SUCCESS!\n");
     test_control_return(0);

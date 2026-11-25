@@ -1,14 +1,20 @@
+/***************************************************************************/
+/* Copyright (c) 2024 Microsoft Corporation                                */
+/* Copyright (c) 2026 Eclipse ThreadX contributors                         */
+/*                                                                         */
+/* This program and the accompanying materials are made available under    */
+/* the terms of the MIT License which is available at                      */
+/* https://opensource.org/licenses/MIT.                                    */
+/*                                                                         */
+/* SPDX-License-Identifier: MIT                                            */
+/***************************************************************************/
+
 /* This test is designed to test thread termination on a thread suspended on a block
    memory pool.  */
 
 #include   <stdio.h>
 #include   "tx_api.h"
-
-#if defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 8)
-#define TEST_BLOCK_POOL_BYTES 336
-#else
-#define TEST_BLOCK_POOL_BYTES 320
-#endif
+#include   "threadx_test_port.h"
 
 static unsigned long   thread_0_counter =  0;
 static TX_THREAD       thread_0;
@@ -48,8 +54,8 @@ CHAR    *pointer;
     /* Put system definition stuff in here, e.g. thread creates and other assorted
        create information.  */
 
-    status =  tx_thread_create(&thread_0, "thread 0", thread_0_entry, 1,  
-            pointer, TEST_STACK_SIZE_PRINTF, 
+    status =  tx_thread_create(&thread_0, "thread 0", thread_0_entry, 1,
+            pointer, TEST_STACK_SIZE_PRINTF,
             17, 17, 100, TX_AUTO_START);
     pointer = pointer + TEST_STACK_SIZE_PRINTF;
 
@@ -61,8 +67,8 @@ CHAR    *pointer;
         test_control_return(1);
     }
 
-    status =  tx_thread_create(&thread_1, "thread 1", thread_1_entry, 1,  
-            pointer, TEST_STACK_SIZE_PRINTF, 
+    status =  tx_thread_create(&thread_1, "thread 1", thread_1_entry, 1,
+            pointer, TEST_STACK_SIZE_PRINTF,
             17, 17, 100, TX_AUTO_START);
     pointer = pointer + TEST_STACK_SIZE_PRINTF;
 
@@ -75,8 +81,8 @@ CHAR    *pointer;
     }
 
     /* Create block pool.  */
-    status =  tx_block_pool_create(&pool_0, "pool 0", 100, pointer, TEST_BLOCK_POOL_BYTES);
-    pointer = pointer + TEST_BLOCK_POOL_BYTES;
+    status =  tx_block_pool_create(&pool_0, "pool 0", 100, pointer, TX_TEST_BLOCK_POOL_BYTES(100, 3));
+    pointer = pointer + TX_TEST_BLOCK_POOL_BYTES(100, 3);
 
     /* Check status.  */
     if (status != TX_SUCCESS)
@@ -107,7 +113,7 @@ CHAR    *pointer_3;
     status =   tx_block_allocate(&pool_0, (VOID **) &pointer_1, TX_NO_WAIT);
     status +=  tx_block_allocate(&pool_0, (VOID **) &pointer_2, TX_NO_WAIT);
     status +=  tx_block_allocate(&pool_0, (VOID **) &pointer_3, TX_NO_WAIT);
-    
+
     /* Increment the run counter.  */
     thread_0_counter++;
 
@@ -124,7 +130,7 @@ CHAR    *pointer_3;
     TX_MEMSET(pointer_1, (CHAR) 0xEF, 100);
     TX_MEMSET(pointer_2, (CHAR) 0xEF, 100);
     TX_MEMSET(pointer_3, (CHAR) 0xEF, 100);
-    
+
 
     /* Let other thread suspend on block pool.  */
     tx_thread_relinquish();

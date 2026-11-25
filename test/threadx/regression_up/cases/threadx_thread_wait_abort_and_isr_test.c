@@ -77,6 +77,21 @@ static volatile UINT miss_count = 0;
     else if (++miss_count > 100)
         for (miss_count = _tx_timer_system_clock % 100; miss_count != 0; --miss_count);
 
+    /*
+    On a deterministic platform (e.g. QEMU) the periodic tick and the thread
+    this ISR samples run in lockstep, so the window is never hit and the test
+    (and the whole all-in-one suite) stalls forever. Perturbing the ISR
+    duration cannot decorrelate them because the port re-arms the timer at the
+    start of the tick handler, which leaves the tick grid unchanged. Jitter the
+    next timer period instead, so the sampling point drifts across the thread's
+    cycle. This is harmless on real hardware, where the tick already jitters.
+    */
+    {
+        UINT    tick =  SOC_TIMER_FREQ / TX_TIMER_TICKS_PER_SECOND;
+
+        SysTick_Reload(tick - ((tick / 256) * (_tx_timer_system_clock % 256)));
+    }
+
     /* Put the semaphore to wakeup thread 0.  */
     status =  tx_semaphore_put(&semaphore_0);
 
@@ -173,7 +188,12 @@ UINT    status;
     /* Inform user.  */
     printf("Running Thread Wait Abort and ISR Resume Test....................... ");
 
-    /* Loop to exploit the probability window inside tx_thread_wait_abort.  */
+    /* Loop to exploit the probability window inside tx_thread_wait_abort.  A
+       budget keeps a run that never lands the window from hanging forever
+       (upstream makes this loop bounded for the same reason).  */
+    {
+    ULONG   start_clock =  _tx_timer_system_clock;
+
     while (condition_count < 10)
     {
 
@@ -213,8 +233,14 @@ UINT    status;
             if (thread_0_counter >= 100)
                 break;
 #endif
-              
+
         }
+
+        /* Stop if the window has not been reached within the budget (about
+           60 seconds at 100Hz).  */
+        if ((_tx_timer_system_clock - start_clock) > 6000)
+            break;
+    }
     }
 
     /* Clear ISR dispatch.  */
