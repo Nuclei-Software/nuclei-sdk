@@ -215,6 +215,29 @@ VOID  _txm_module_thread_shell_entry(TX_THREAD *thread_ptr, TXM_MODULE_THREAD_EN
     /* Call actual thread suspension routine.  */
     _txm_module_thread_system_suspend(thread_ptr);
 
+    /* The thread normally never returns here: _txm_module_thread_system_suspend()
+       dispatches TXM_THREAD_SYSTEM_SUSPEND_CALL to the module manager, which marks
+       the thread TX_COMPLETED and calls _tx_thread_system_suspend().
+
+       On the SMP kernel that call only switches away when both
+       _tx_thread_system_state[core] and _tx_thread_preempt_disable are zero
+       (common_smp/src/tx_thread_system_suspend.c).  The module suspend runs from
+       the ECALL trap context, where _tx_thread_system_state[core] holds the
+       interrupt nesting count, so the condition is routinely false and the call
+       returns instead of switching.  The module then falls through to the return of
+       this frame, whose ra slot is the 0xdeadbeef filler written by
+       _txm_module_manager_thread_stack_build() (the port's poison return address,
+       mirroring the upstream ports), and the thread dies on an illegal instruction.
+
+       Park the thread in WFI instead of returning into the poison address.  It is
+       already TX_COMPLETED and will not be scheduled again, so this is a safe idle
+       wait: it turns a random crash into a parked thread until the SMP suspend path
+       is fixed in the kernel/dispatcher.  */
+    while (1)
+    {
+        __asm volatile ("wfi");
+    }
+
 #ifdef TX_SAFETY_CRITICAL
 
     /* If we ever get here, raise safety critical exception.  */
