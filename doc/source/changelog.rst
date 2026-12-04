@@ -268,6 +268,7 @@ This is release version of ``0.9.0`` of Nuclei SDK.
   - Add new application :ref:`design_app_demo_backtrace` to demonstrate RISC-V frame pointer based stack backtrace via exception handler with detailed frame information and addr2line hints
   - Add eclic presence runtime check to RTOS demo: freertos/rtthread/threadx/ucosii
   - Update ``demo_ecc`` to use precise ECC injection when supported, and add CLM ECC single-bit and double-bit injection demos.
+  - Fix ``cpuinfo`` MainTLB reporting for both register mappings to display sets separately and calculate total entries as sets multiplied by ways.
 
 * Build System
 

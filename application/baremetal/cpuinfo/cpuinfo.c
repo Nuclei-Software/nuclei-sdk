@@ -397,15 +397,17 @@ static void show_mtlbcfg(U32_CSR_MCFG_INFO_Type mcfg,
     if (mcfg.b.plic) {
         if (mtlbcfg.nb.mapping == 1) {
             CIF_PRINTF("             TLB:");
-            CIF_PRINTF(" MainTLB(entry=%u,way=%u,ecc=%u)",
+            CIF_PRINTF(" MainTLB(set=%u,way=%u,entry=%u,ecc=%u)",
                        POW2(mtlbcfg.nb.set + 3), mtlbcfg.nb.way + 1,
+                       POW2(mtlbcfg.nb.set + 3) * (mtlbcfg.nb.way + 1),
                        mtlbcfg.nb.ecc);
             CIF_PRINTF(" ITLB(entry=%u) DTLB(entry=%u)\r\n",
                        mtlbcfg.nb.i_size + 1, mtlbcfg.nb.d_size + 1);
         } else {
             CIF_PRINTF("             TLB:");
-            CIF_PRINTF(" MainTLB(entry=%u,way=%u,ecc=%u)",
+            CIF_PRINTF(" MainTLB(set=%u,way=%u,entry=%u,ecc=%u)",
                        POW2(mtlbcfg.b.set + 3), mtlbcfg.b.way + 1,
+                       POW2(mtlbcfg.b.set + 3) * (mtlbcfg.b.way + 1),
                        mtlbcfg.b.ecc);
             CIF_PRINTF(" ITLB(entry=%u) DTLB(entry=%u)\r\n",
                        LINESZ(mtlbcfg.b.i_size), LINESZ(mtlbcfg.b.d_size));
