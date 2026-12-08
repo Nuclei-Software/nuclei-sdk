@@ -158,6 +158,9 @@ eclic_msip_handler:
     /* Push mstatus to stack */
     csrr t0, CSR_MSTATUS
     STORE t0,  (portRegNum - 1)  * REGBYTES(sp)
+    /* Store last pc to thread stack */
+    csrr t0, CSR_MEPC
+    STORE t0, 0(sp)
 
     /* Push additional registers */
 
@@ -167,9 +170,6 @@ eclic_msip_handler:
     beqz t0, _tx_thread_switch
     /* Store sp to task stack to _tx_thread_current_ptr -> tx_thread_stack_ptr */
     STORE sp, TX_THREAD_STACK_PTR_OFFSET(t0)
-    /* Store last pc to thread stack */
-    csrr t0, CSR_MEPC
-    STORE t0, 0(sp)
 
 _tx_thread_switch:
     /* Switch from the thread stack to the interrupt stack to avoid
