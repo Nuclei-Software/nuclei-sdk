@@ -66,6 +66,28 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
     scheduling in that window. This issue was reported by a customer who also provided the patch;
     we reproduced the deadlock and verified the patch on N900FD and NX900FD SMPx4, and confirmed
     the full ThreadX regression suite still passes.
+  - Use 32-bit ``LONG``/``ULONG`` (``int``/``unsigned int``) on both the uniprocessor and SMP ThreadX Nuclei ports for RV32 and RV64,
+    matching the upstream ThreadX ABI (``eclipse-threadx/threadx#520``, upstream fix ``#534``); the RV64 ports previously used ``long``,
+    so the control block layouts, the queue message sizes and the binary API did not match, and every place which assumed ``ULONG`` was
+    pointer sized (``TX_THREAD`` field offsets, module and queue arithmetic) is adjusted, while ``ALIGN_TYPE`` and pointers stay XLEN wide.
+  - Adapt the ThreadX regression suites (``regression_up`` and ``regression_smp``) to the 32-bit ``ULONG``: add ``threadx_test_port.h``
+    (from the upstream ``test/tx/regression``) and use its ``TX_TEST_BYTE_POOL_*``/``TX_TEST_BLOCK_POOL_*``/``TX_TEST_POINTER_WORD``
+    macros in the cases, so the memory pool overhead and the pointer storage match a 64-bit ``ALIGN_TYPE``/pointer with 32-bit ``ULONG``.
+  - Select the SMP module manager port sources when ``THREADX_MODULE=1`` and ``SMP > 1``, so ``txm_module_manager_thread_stack_build()``
+    initialises the ``tx_thread_smp_core_control`` field, which does not exist in the uniprocessor ``TX_THREAD``; without it the SMP build
+    compiled the uniprocessor sources and left the SMP fields of the module threads uninitialised.
+  - Park module threads instead of returning into the poison frame. On the SMP kernel the module suspend is dispatched through the ECALL
+    trap context and ``_tx_thread_system_suspend()`` can return instead of switching away, so ``_txm_module_thread_shell_entry()`` now
+    suspends the thread itself instead of falling through to the return of its shell entry frame.
+  - Fix the ThreadX UP ports (GCC and IAR) to always store ``mepc`` in the context frame pushed on the thread stack: the store sat
+    after the "``_tx_thread_current_ptr`` is null" branch, while the restore path consumes slot 0 unconditionally as the return PC, so an interrupt
+    taken before the first dispatch could ``mret`` to a stale value. ``mepc`` is now stored right after ``mstatus``, before the branch;
+    the SMP ports already did this.
+  - Save and restore the FP and vector register files in the ThreadX Nuclei ports (UP and SMP, GCC and IAR) when ``mstatus.FS``/
+    ``mstatus.VS`` reports dirty state, mirroring the FreeRTOS Nuclei port. The context frame pushed on the interrupted thread stack keeps
+    ``mepc``/``ra``/``x5``-``x31``/``mstatus`` (``portCONTEXT_SIZE``) and optionally appends a vector block (``v0``-``v31`` plus
+    ``vstart``/``vtype``/``vl``/``vcsr``, ``32 * vlenb + 6 * REGBYTES``) and an FP block (``f0``-``f31`` plus ``fcsr``,
+    ``32 * FPREGBYTES + 4 * REGBYTES``, 16-byte aligned), so a thread which never touched FP or vector pays nothing.
 
 * Application
 
