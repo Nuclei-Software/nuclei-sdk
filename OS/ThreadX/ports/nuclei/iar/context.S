@@ -30,6 +30,17 @@
 #define TX_THREAD_STACK_PTR_OFFSET      8
 
     EXTERN _tx_thread_current_ptr
+
+/* Execution profile hook (TX_EXECUTION_PROFILE_ENABLE / TX_ENABLE_EXECUTION_CHANGE_NOTIFY,
+ * both defined by OS/ThreadX/build.mk when THREADX_EXECUTION_PROFILE=1).
+ * A plain call is enough: the context frame is already on the stack, so the
+ * callee saved registers live in the frame and ra is either reloaded from it or
+ * overwritten by the code right after the hook (JALMNXTI, the next call). */
+EXEC_PROFILE_CALL MACRO fn
+#if defined(TX_EXECUTION_PROFILE_ENABLE) || defined(TX_ENABLE_EXECUTION_CHANGE_NOTIFY)
+    call fn
+#endif
+    ENDM
     EXTERN _tx_thread_execute_ptr
     EXTERN CSTACK$$Limit
     EXTERN PortThreadSwitch
@@ -77,6 +88,7 @@ _tx_thread_schedule_ready:
        Offset is 8 because the two ULONG fields ahead of it (tx_thread_id and
        tx_thread_run_count, 4 bytes each) occupy byte 0..7.  */
     LOAD sp, TX_THREAD_STACK_PTR_OFFSET(a0)
+    EXEC_PROFILE_CALL _tx_execution_thread_enter
     /* Pop PC from stack and set MEPC */
     LOAD t0,  0  * REGBYTES(sp)
     csrw CSR_MEPC, t0
@@ -304,6 +316,7 @@ _tx_thread_switch:
     LOAD t0, 0(t0)
     beqz t0, _tx_thread_restore_switch
     LOAD sp, TX_THREAD_STACK_PTR_OFFSET(t0)
+    EXEC_PROFILE_CALL _tx_execution_thread_enter
 _tx_thread_restore_switch:
 
 

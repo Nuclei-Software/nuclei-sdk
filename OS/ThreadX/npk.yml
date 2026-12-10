@@ -17,7 +17,11 @@ dependencies:
 
 ## Package Configurations
 configuration:
-
+  threadx_execution_profile:
+    default_value: 0
+    type: checkbox
+    global: false
+    description: Select ThreadX Execution Profile Kit
 
 ## Source Code Management
 codemanage:
@@ -27,11 +31,19 @@ codemanage:
       condition: $( ${nuclei_smp} == "" || ${nuclei_smp} == 1 )
     - path: ["common_smp", "ports_smp/nuclei/gcc", "ports_smp/nuclei/port.c", "ports_smp/nuclei/tx_port.h"]
       condition: $( ${nuclei_smp} != "" && ${nuclei_smp} > 1 )
+    - path: ["utility/execution_profile_kit/tx_execution_profile.c", "utility/execution_profile_kit/tx_execution_profile.h"]
+      condition: $( ${threadx_execution_profile} == 1 ) && $( ${nuclei_smp} <= 1 )
+    - path: ["utility/execution_profile_kit/smp_version/tx_execution_profile.c", "utility/execution_profile_kit/smp_version/tx_execution_profile.h"]
+      condition: $( ${threadx_execution_profile} == 1 ) && $( ${nuclei_smp} > 1 )
   incdirs:
     - path: ["common/inc", "ports/nuclei"]
       condition: $( ${nuclei_smp} == "" || ${nuclei_smp} == 1 )
     - path: ["common_smp/inc", "ports_smp/nuclei"]
       condition: $( ${nuclei_smp} != "" && ${nuclei_smp} > 1 )
+    - path: ["utility/execution_profile_kit"]
+      condition: $( ${threadx_execution_profile} == 1 ) && $( ${nuclei_smp} <= 1 )
+    - path: ["utility/execution_profile_kit/smp_version"]
+      condition: $( ${threadx_execution_profile} == 1 ) && $( ${nuclei_smp} > 1 )
   libdirs:
   ldlibs:
 
@@ -40,3 +52,7 @@ buildconfig:
   - type: common
     common_defines:
       - defines: RTOS_THREADX
+      - defines: TX_EXECUTION_PROFILE_ENABLE
+        condition: $( ${threadx_execution_profile} == 1 ) && $( ${nuclei_smp} <= 1 )
+      - defines: TX_ENABLE_EXECUTION_CHANGE_NOTIFY
+        condition: $( ${threadx_execution_profile} == 1 ) && $( ${nuclei_smp} > 1 )

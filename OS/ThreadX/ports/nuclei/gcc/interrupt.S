@@ -20,6 +20,12 @@
 /* Update ThreadX ISR nesting state.
  * This macro must be called after SAVE_CONTEXT because it clobbers t0-t1.
  */
+.macro EXEC_PROFILE_CALL fn
+#if defined(TX_EXECUTION_PROFILE_ENABLE) || defined(TX_ENABLE_EXECUTION_CHANGE_NOTIFY)
+    call \fn
+#endif
+.endm
+
 .macro UPDATE_THREADX_SYSTEM_STATE delta
     la t0, _tx_thread_system_state
     /* _tx_thread_system_state is a 32-bit ULONG.  */
@@ -217,6 +223,7 @@ irq_entry:
 
     /* Mark this core as being in an IRQ handler */
     UPDATE_THREADX_SYSTEM_STATE 1
+    EXEC_PROFILE_CALL _tx_execution_isr_enter
 
     /* This special CSR read/write operation, which is actually
      * claim the CLIC to find its pending highest ID, if the ID
@@ -229,6 +236,7 @@ irq_entry:
     DISABLE_MIE
 
     /* IRQ work done; leave ThreadX ISR context before restoring */
+    EXEC_PROFILE_CALL _tx_execution_isr_exit
     UPDATE_THREADX_SYSTEM_STATE -1
 
     /* If ThreadX is about to return to normal thread context and the

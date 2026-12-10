@@ -5,6 +5,17 @@ DISABLE_MIE MACRO
   csrci CSR_MSTATUS, MSTATUS_MIE
   ENDM
 
+/* Execution profile hook (TX_EXECUTION_PROFILE_ENABLE / TX_ENABLE_EXECUTION_CHANGE_NOTIFY,
+ * both defined by OS/ThreadX/build.mk when THREADX_EXECUTION_PROFILE=1).
+ * A plain call is enough: the context frame is already on the stack, so the
+ * callee saved registers live in the frame and ra is either reloaded from it or
+ * overwritten by the code right after the hook (JALMNXTI, the next call). */
+EXEC_PROFILE_CALL MACRO fn
+#if defined(TX_EXECUTION_PROFILE_ENABLE) || defined(TX_ENABLE_EXECUTION_CHANGE_NOTIFY)
+    call fn
+#endif
+    ENDM
+
 /* Update ThreadX ISR nesting state.
  * This macro must be called after SAVE_CONTEXT because it clobbers t0-t1.
  */
@@ -177,6 +188,7 @@ irq_entry:
 
     /* Mark this core as being in an IRQ handler */
     UPDATE_THREADX_SYSTEM_STATE 1
+    EXEC_PROFILE_CALL _tx_execution_isr_enter
 
     /* This special CSR read/write operation, which is actually
      * claim the CLIC to find its pending highest ID, if the ID
@@ -189,6 +201,7 @@ irq_entry:
     DISABLE_MIE
 
     /* IRQ work done; leave ThreadX ISR context before restoring */
+    EXEC_PROFILE_CALL _tx_execution_isr_exit
     UPDATE_THREADX_SYSTEM_STATE -1
 
     /* If ThreadX is about to return to normal thread context and the

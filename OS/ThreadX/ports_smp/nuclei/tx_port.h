@@ -394,6 +394,31 @@ extern void             delete_timer_thread(void);
 #define TX_TRACE_TIME_MASK                      0xFFFFFFFFUL
 #endif
 
+/* Execution profile kit time source.
+   The SMP kernel must use a GLOBAL time base, not the per-hart cycle counter:
+   threads migrate between cores, so a thread can be started on one hart (its
+   tx_thread_execution_time_last_start is taken there) and stopped on another,
+   and mcycle is neither synchronized nor guaranteed to run on an idle hart.
+   The time CSR (mtime) is the system wide counter, and __get_rv_time() reads
+   the full 64 bits of it on RV32 (TIMEH/TIME retry) and RV64. */
+#if defined(TX_EXECUTION_PROFILE_ENABLE) || defined(TX_ENABLE_EXECUTION_CHANGE_NOTIFY)
+/* The profile switch is not set here: OS/ThreadX/build.mk defines it when the
+   build is configured with THREADX_EXECUTION_PROFILE=1.
+     UP  : TX_EXECUTION_PROFILE_ENABLE       (kit stores the times in TX_THREAD)
+     SMP : TX_ENABLE_EXECUTION_CHANGE_NOTIFY (kit extends TX_THREAD_EXTENSION_3)
+   Everything below is only needed when one of them is enabled. */
+/* The time source must be defined before the kit header is included, otherwise
+   the kit falls back to its Cortex-M DWT default (0xE0001004). */
+#ifndef TX_EXECUTION_TIME_SOURCE
+#define TX_EXECUTION_TIME_SOURCE_64BIT
+#define TX_EXECUTION_TIME_SOURCE        ((EXECUTION_TIME_SOURCE_TYPE) __get_rv_time())
+#define TX_EXECUTION_MAX_TIME_SOURCE    0xFFFFFFFFFFFFFFFFULL
+#endif
+/* The kit prototypes are needed by the port code for both flavours:
+   tx_api.h only pulls this header in for TX_EXECUTION_PROFILE_ENABLE. */
+#include "tx_execution_profile.h"
+#endif
+
 
 /* Define the port specific options for the _tx_build_options variable. This variable indicates
    how the ThreadX library was built.  */

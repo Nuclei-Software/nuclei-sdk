@@ -12,6 +12,16 @@
 
 #define portCONTEXT_SIZE    ( portRegNum * REGBYTES )
 
+/* Execution profile hook (TX_EXECUTION_PROFILE_ENABLE / TX_ENABLE_EXECUTION_CHANGE_NOTIFY).
+ * The full context frame is already on the stack when this is called, so the
+ * callee may clobber the caller saved registers; only ra and the stack below
+ * sp have to be preserved here. */
+.macro EXEC_PROFILE_CALL fn
+#if defined(TX_EXECUTION_PROFILE_ENABLE) || defined(TX_ENABLE_EXECUTION_CHANGE_NOTIFY)
+    call \fn
+#endif
+.endm
+
 /*  Byte offsets of the TX_THREAD fields touched by this file.
  *
  *  On this port LONG/ULONG are deliberately 32-bit on BOTH RV32 and RV64
@@ -90,6 +100,7 @@ _tx_thread_schedule:
        because the two ULONG fields ahead of it (tx_thread_id and
        tx_thread_run_count, 4 bytes each) occupy byte 0..7.  */
     LOAD sp, TX_THREAD_STACK_PTR_OFFSET(a0)
+    EXEC_PROFILE_CALL _tx_execution_thread_enter
     /* Pop PC from stack and set MEPC */
     LOAD t0,  0  * REGBYTES(sp)
     csrw CSR_MEPC, t0
@@ -337,6 +348,7 @@ _tx_thread_save_switch:
     /* If _tx_thread_current_ptr[coreid] is null, no sp need to be restored */
     beqz t0, _tx_thread_restore_switch
     LOAD sp, TX_THREAD_STACK_PTR_OFFSET(t0)
+    EXEC_PROFILE_CALL _tx_execution_thread_enter
 _tx_thread_restore_switch:
 
     /* Pop PC from stack and set MEPC */
