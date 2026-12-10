@@ -94,6 +94,17 @@ void PortThreadSwitch(void)
     SysTimer_ClearSWIRQ();
     __RWMB();
 
+    /* Preserve the remaining time-slice, then mark this core as not running any
+       thread, like the SMP port and the reference ports do: while idle
+       _tx_thread_current_ptr is TX_NULL (the execution profile kit distinguishes
+       idle from a running thread by exactly this pointer). */
+    if (_tx_timer_time_slice && _tx_thread_current_ptr) {
+        _tx_thread_current_ptr -> tx_thread_time_slice = _tx_timer_time_slice;
+        _tx_timer_time_slice =  0;
+    }
+    _tx_thread_current_ptr =  TX_NULL;
+    __RWMB();
+
     /*
      * Magic idle task emulation for threadx
      * ThreadX don't have idle task, so _tx_thread_execute_ptr could be NULL
@@ -121,12 +132,6 @@ void PortThreadSwitch(void)
         /* restore timer interrupt to origin kernel interrupt priority */
         ECLIC_SetLevelIRQ(SysTimer_IRQn, KERNEL_INTERRUPT_PRIORITY);
         __RWMB();
-    }
-    /* Determine if the time-slice is active.  */
-    if (_tx_timer_time_slice && _tx_thread_current_ptr) {
-        /* Preserve current remaining time-slice for the thread and clear the current time-slice.  */
-        _tx_thread_current_ptr -> tx_thread_time_slice = _tx_timer_time_slice;
-        _tx_timer_time_slice =  0;
     }
     _tx_thread_current_ptr = _tx_thread_execute_ptr;
     /* Increment the run count for this thread.  */
