@@ -1,0 +1,19 @@
+# default report directory of the matrix runners
+/run/
+/tmp/
+
+# outputs of the matrix runners: runs go to run/qemu/<timestamp> and
+# run/board/<timestamp>, older results now live in run/archive/; the patterns
+# below only guard against an older script version recreating them in place
+/qemu_*/
+/board_run_*/
+/logs/
+/report.tsv
+/ep_fix/
+
+# local only board helpers/reports, not part of the repository
+/board_verify/
+
+# build leftovers not covered by the repository wide patterns
+.buildconfig
+_obj*/

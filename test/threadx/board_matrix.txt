@@ -1,0 +1,43 @@
+# ThreadX board regression matrix, consumed by run_board_matrix.sh
+#
+#   id | ver | CORE | ARCH_EXT | SMP | DOWNLOAD | bit file name | apps
+#
+# - ver is either a signoff version (e.g. 4.7.4, resolved under
+#   <BITROOT>/signoff/*/v<ver>/) or a direct sub directory of <BITROOT> for a
+#   bit that is not in signoff (e.g. weekly).  The lookup must hit exactly one
+#   file.
+# - bit is the EXACT file name, no glob: these bitstreams are kept forever, and
+#   a fixed name guarantees which build the result was produced with.
+# - a repeated id means the same bit is reused (UP first, then SMP) and the
+#   script keeps the bit flashed instead of programming it twice.
+# - A..F are signoff 900/v4.7.4, build 5fd3229ea8 / 86d8f285c (2026-11-04/05).
+# - G is signoff 900/v4.6.2 (2026-08-03): the only rv32 bit with the vector
+#   extension in signoff, 4.7.4 does not contain one.
+# - H is a weekly (non signoff) xinyuan 4 core rv32 bit (2026-05-28), used for
+#   the RV32 SMP=4 coverage: regression_smp passes 107/107 on it.
+#
+# NOTE row E (na900bx_v128p1): RV64 UP + vector.  This core does NOT implement
+# vid.v, so a generic app compiled with the vector extension can trap (the GCC
+# auto vectorizer emits vid.v in memset/copy loops).  Row E therefore only runs
+# the apps that either avoid vectors or test them explicitly: context_fp_rvv is
+# built with -mno-autovec-rvv, execution_profile has no vectorisable loop.
+# demo and the regressions stay on rows A/C.
+#
+# NOTE row G (na900b_v128p1, rv32imafdb_zc_zfh_zve32f_zvl128b): the RV32 +
+# vector coverage, context_fp_rvv runs with vlenb=16 (zvl128b).  Same core
+# family as row E, so keep the same rule: only vector aware apps here.
+#
+# - an application may carry make overrides as "app:VAR=VAL" (e.g.
+#   demo:DOWNLOAD=sram): use it for a single-core only application that runs on
+#   a multi-core bit, so it is built without SMP and placed in SRAM while the
+#   other cores stay in wfi.
+#
+#   id ver    CORE     ARCH_EXT          SMP DL  bit | apps
+A | 4.7.4  | u900fd  |                   |   | ddr | u900k_smp2_ecc-rv32imafdcb_zfh_dsp-i1Md1Mic64dc64l2c2048s2g-pa32_plic_eclic_ecc_pf1_pmp8-vcu118_50M_5fd3229ea8_86d8f285c_202611042351.bit | demo:DOWNLOAD=sram execution_profile:DOWNLOAD=sram regression_up demo_module
+B | 4.7.4  | u900fd  |                   | 2 | ddr | u900k_smp2_ecc-rv32imafdcb_zfh_dsp-i1Md1Mic64dc64l2c2048s2g-pa32_plic_eclic_ecc_pf1_pmp8-vcu118_50M_5fd3229ea8_86d8f285c_202611042351.bit | smpdemo execution_profile demo_module
+C | 4.7.4  | ux600fd |                   |   | ddr | ux620k_smp4-rv64imafdb_zc_zfh_dsp-i64d64ic64dc64l2c2048s2g-pa32_plic_eclic_pf1_pmp8_u32-vcu118_50M_5fd3229ea8_86d8f285c_202611050008.bit | demo:DOWNLOAD=sram execution_profile:DOWNLOAD=sram regression_up demo_module
+D | 4.7.4  | ux600fd |                   | 4 | ddr | ux620k_smp4-rv64imafdb_zc_zfh_dsp-i64d64ic64dc64l2c2048s2g-pa32_plic_eclic_pf1_pmp8_u32-vcu118_50M_5fd3229ea8_86d8f285c_202611050008.bit | smpdemo execution_profile regression_smp demo_module
+E | 4.7.4  | nx900fd | _zve32f_zvl128b   |   | ddr | na900bx_v128p1-rv64imafdb_zc_zfh_zve32f_zvl128b-ic64dc32l2c0s2g-pa35_eclicv2_ecc_pf1_pmp8-vcu118_50M_5fd3229ea8_86d8f285c_202611050037.bit | execution_profile context_fp_rvv
+F | 4.7.4  | ux600fd | _zve64d_zvl128b   | 2 | ddr | ux620v_full_smp2_customer-rv64imafdb_zc_zfh_zve64d_zvl128b_dsp-i1Md1Mic64dc64l2c2048s2g-pa32_plic_eclic_pmp8-vcu118_50M_5fd3229ea8_86d8f285c_202611050034.bit | smpdemo execution_profile context_fp_rvv demo_module
+G | 4.6.2  | n900fd  | _zve32f_zvl128b   |   | ddr | na900b_v128p1-rv32imafdb_zc_zfh_zve32f_zvl128b_xxlcz-ic64dc32l2c0s2g-pa32_eclicv2_ecc_pf1_pmp8-vcu118_50M_5e3d1d9154_d7262848f_202608031802.bit | context_fp_rvv execution_profile
+H | weekly | n900fd  |                   | 4 | ddr | na900bu_smp4_xinyuan-rv32imafdb_zc_zfhmin_xxlcz-ic32dc32l2c1024s2g-pa32_plic_eclicv2_ecc_pf1_pmp8-vcu118_50M_043c5089bc_58bfc67c8_202605282030.bit | smpdemo execution_profile regression_smp demo_module
