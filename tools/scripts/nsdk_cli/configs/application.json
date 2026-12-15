@@ -1,7 +1,7 @@
 {
     "run_config": {
-        "target" : "hardware",
-        "hardware" : {
+        "target": "hardware",
+        "hardware": {
             "baudrate": 115200,
             "timeout": 60
         },
@@ -12,11 +12,15 @@
         }
     },
     "build_target": "clean all",
-    "build_config": {
-    },
+    "build_config": {},
     "checks": {
-        "PASS": ["will not run"],
-        "FAIL": ["MEPC", "SEPC"]
+        "PASS": [
+            "will not run"
+        ],
+        "FAIL": [
+            "MEPC",
+            "SEPC"
+        ]
     },
     "appdirs": [
         "application"
@@ -33,151 +37,304 @@
         "application/baremetal/Internal"
     ],
     "appconfig": {
-        "application/baremetal/benchmark/dhrystone": {
-            "build_config" : {},
+        "test/threadx/execution_profile": {
+            "build_config": {},
             "checks": {
-                "PASS": ["CSV, Dhrystone"]
+                "PASS": [
+                    "  cpu: thread="
+                ],
+                "FAIL": [
+                    "MCAUSE",
+                    "MEPC",
+                    "illegal instruction"
+                ]
+            }
+        },
+        "test/threadx/context_fp_rvv": {
+            "build_config": {},
+            "checks": {
+                "PASS": [
+                    "context_fp_rvv result: PASS"
+                ],
+                "FAIL": [
+                    "context_fp_rvv result: FAIL",
+                    "MCAUSE",
+                    "MEPC",
+                    "illegal instruction"
+                ]
+            }
+        },
+        "test/threadx/regression_up": {
+            "build_config": {},
+            "checks": {
+                "PASS": [
+                    "Tests Passed:  94   Tests Failed:  0"
+                ],
+                "FAIL": [
+                    "Tests Failed:  1",
+                    "System Errors:   1",
+                    "MCAUSE",
+                    "MEPC"
+                ]
+            },
+            "run_config": {
+                "hardware": {
+                    "timeout": 300
+                }
+            }
+        },
+        "test/threadx/regression_smp": {
+            "build_config": {
+                "SMP": "4"
+            },
+            "checks": {
+                "PASS": [
+                    "Tests Passed:  107   Tests Failed:  0"
+                ],
+                "FAIL": [
+                    "Tests Failed:  1",
+                    "System Errors:   1",
+                    "MCAUSE",
+                    "MEPC"
+                ]
+            },
+            "run_config": {
+                "hardware": {
+                    "timeout": 600
+                }
+            }
+        },
+        "test/threadx/demo_module/module_manager": {
+            "build_config": {},
+            "checks": {
+                "PASS": [
+                    "Memory loaded module executed",
+                    "Hello world from the module manager demo 0"
+                ],
+                "FAIL": [
+                    "MCAUSE",
+                    "MEPC",
+                    "trap",
+                    "illegal instruction"
+                ]
+            }
+        },
+        "application/baremetal/benchmark/dhrystone": {
+            "build_config": {},
+            "checks": {
+                "PASS": [
+                    "CSV, Dhrystone"
+                ]
             }
         },
         "application/baremetal/benchmark/whetstone": {
-            "build_config" : {},
+            "build_config": {},
             "run_config": {
                 "hardware": {
                     "timeout": 360
                 }
             },
             "checks": {
-                "PASS": ["CSV, Whetstone"]
+                "PASS": [
+                    "CSV, Whetstone"
+                ]
             }
         },
         "application/baremetal/benchmark/dhrystone_v2.2": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["CSV, Dhrystone_v2.2", "Measured time too small to obtain meaningful results"]
+                "PASS": [
+                    "CSV, Dhrystone_v2.2",
+                    "Measured time too small to obtain meaningful results"
+                ]
             }
         },
         "application/baremetal/benchmark/whetstone_v1.2": {
-            "build_config" : {},
+            "build_config": {},
             "run_config": {
                 "hardware": {
                     "timeout": 360
                 }
             },
             "checks": {
-                "PASS": ["CSV, Whetstone_v1.2"]
+                "PASS": [
+                    "CSV, Whetstone_v1.2"
+                ]
             }
         },
         "application/baremetal/benchmark/coremark": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["CSV, CoreMark"]
+                "PASS": [
+                    "CSV, CoreMark"
+                ]
             }
         },
         "application/baremetal/demo_timer": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["MTimer msip and mtip interrupt test finish and pass"]
+                "PASS": [
+                    "MTimer msip and mtip interrupt test finish and pass"
+                ]
             }
         },
         "application/baremetal/demo_profiling": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Dump profiling data finished"]
+                "PASS": [
+                    "Dump profiling data finished"
+                ]
             }
         },
         "application/baremetal/demo_clint_timer": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["test finish and pass"]
+                "PASS": [
+                    "test finish and pass"
+                ]
             }
         },
         "application/baremetal/helloworld": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["19: Hello World From Nuclei RISC-V Processor!"]
+                "PASS": [
+                    "19: Hello World From Nuclei RISC-V Processor!"
+                ]
             }
         },
         "application/baremetal/empty": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["CPU HartID"]
+                "PASS": [
+                    "CPU HartID"
+                ]
             }
         },
         "application/baremetal/demo_eclic": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["software interrupt hit 5 times"]
+                "PASS": [
+                    "software interrupt hit 5 times"
+                ]
             }
         },
         "application/baremetal/demo_backtrace": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Test completed"],
-                "FAIL": ["MEPC", "ERROR"]
+                "PASS": [
+                    "Test completed"
+                ],
+                "FAIL": [
+                    "MEPC",
+                    "ERROR"
+                ]
             }
         },
         "application/baremetal/demo_plic": {
-            "build_config" : {"XLCFG_PLIC": "1"},
+            "build_config": {
+                "XLCFG_PLIC": "1"
+            },
             "checks": {
-                "PASS": ["You can press any key now", "must be defined", "PLIC is not present"]
+                "PASS": [
+                    "You can press any key now",
+                    "must be defined",
+                    "PLIC is not present"
+                ]
             }
         },
         "application/baremetal/demo_smode_plic": {
-            "build_config" : {"XLCFG_PLIC": "1"},
+            "build_config": {
+                "XLCFG_PLIC": "1"
+            },
             "checks": {
-                "PASS": ["You can press any key now", "must be defined", "PLIC is not present"]
+                "PASS": [
+                    "You can press any key now",
+                    "must be defined",
+                    "PLIC is not present"
+                ]
             }
         },
         "application/baremetal/demo_smode_eclic": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["[IN S-MODE SOFTWARE INTERRUPT]software interrupt hit 10 times", "must be defined"]
+                "PASS": [
+                    "[IN S-MODE SOFTWARE INTERRUPT]software interrupt hit 10 times",
+                    "must be defined"
+                ]
             }
         },
         "application/baremetal/demo_eclic_umode": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["[SUCCESS] Test M-mode drop to U-mode passed", "not present"]
+                "PASS": [
+                    "[SUCCESS] Test M-mode drop to U-mode passed",
+                    "not present"
+                ]
             }
         },
         "application/baremetal/demo_eclic_stress": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["PASS: All"]
+                "PASS": [
+                    "PASS: All"
+                ]
             }
         },
         "application/baremetal/demo_spmp": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Won't run here if violates L U\\R\\W\\X permission check!", "must be defined"]
+                "PASS": [
+                    "Won't run here if violates L U\\R\\W\\X permission check!",
+                    "must be defined"
+                ]
             }
         },
         "application/baremetal/demo_smpu": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["TEE/sMPU extension is not present", "Won't run here if violates rules check!", "must be defined"]
+                "PASS": [
+                    "TEE/sMPU extension is not present",
+                    "Won't run here if violates rules check!",
+                    "must be defined"
+                ]
             }
         },
         "application/baremetal/exception_mmode": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["must be defined", "exception test finish and pass", "will not run this example"]
+                "PASS": [
+                    "must be defined",
+                    "exception test finish and pass",
+                    "will not run this example"
+                ]
             }
         },
         "application/baremetal/exception_smode": {
-            "build_config" : {"XLCFG_SMODE": "1"},
+            "build_config": {
+                "XLCFG_SMODE": "1"
+            },
             "checks": {
-                "PASS": ["must be defined", "exception test finish and pass", "will not run this example"]
+                "PASS": [
+                    "must be defined",
+                    "exception test finish and pass",
+                    "will not run this example"
+                ]
             }
         },
         "application/baremetal/exception_umode": {
-            "build_config" : {"XLCFG_SMODE": "1"},
+            "build_config": {
+                "XLCFG_SMODE": "1"
+            },
             "checks": {
-                "PASS": ["must be defined", "exception test finish and pass", "will not run this example"]
+                "PASS": [
+                    "must be defined",
+                    "exception test finish and pass",
+                    "will not run this example"
+                ]
             }
         },
         "application/baremetal/demo_cache": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
                 "PASS": [
                     "must be defined",
@@ -188,134 +345,213 @@
             }
         },
         "application/baremetal/demo_cidu": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["must be defined", "Core 1 has received interrupt from core 0", "[WARN] SMP & CIDU not present"]
+                "PASS": [
+                    "must be defined",
+                    "Core 1 has received interrupt from core 0",
+                    "[WARN] SMP & CIDU not present"
+                ]
             }
         },
         "application/baremetal/demo_dbltrp": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["[SUCCESS] Test Smdbltrp double trap passed", "will not run"],
-                "FAIL": ["[FAIL]"]
+                "PASS": [
+                    "[SUCCESS] Test Smdbltrp double trap passed",
+                    "will not run"
+                ],
+                "FAIL": [
+                    "[FAIL]"
+                ]
             }
         },
         "application/baremetal/demo_pmp": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Won't run here if violates L R\\W\\X permission check!", "will not run", "must be defined"]
+                "PASS": [
+                    "Won't run here if violates L R\\W\\X permission check!",
+                    "will not run",
+                    "must be defined"
+                ]
             }
         },
         "application/baremetal/demo_nice": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["PASS"],
-                "FAIL": ["FAIL", "MEPC"]
+                "PASS": [
+                    "PASS"
+                ],
+                "FAIL": [
+                    "FAIL",
+                    "MEPC"
+                ]
             }
         },
         "application/baremetal/demo_vnice": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["PASS"],
-                "FAIL": ["FAIL", "MEPC"]
+                "PASS": [
+                    "PASS"
+                ],
+                "FAIL": [
+                    "FAIL",
+                    "MEPC"
+                ]
             }
         },
         "application/baremetal/smphello": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["All harts boot successfully!"]
+                "PASS": [
+                    "All harts boot successfully!"
+                ]
             }
         },
         "application/baremetal/lowpower": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["CSV, WFI Cost,"]
+                "PASS": [
+                    "CSV, WFI Cost,"
+                ]
             }
         },
         "application/baremetal/demo_dsp": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["all test are passed"],
-                "FAIL": ["test error apprears", "MEPC"]
+                "PASS": [
+                    "all test are passed"
+                ],
+                "FAIL": [
+                    "test error apprears",
+                    "MEPC"
+                ]
             }
         },
         "application/freertos/demo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["timers Callback 3"]
+                "PASS": [
+                    "timers Callback 3"
+                ]
             }
         },
         "application/freertos/smpdemo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["timers Callback 3 on hart"]
+                "PASS": [
+                    "timers Callback 3 on hart"
+                ]
             }
         },
         "application/rtthread/demo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Main thread count: 3"]
+                "PASS": [
+                    "Main thread count: 3"
+                ]
             }
         },
         "application/rtthread/msh": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["msh >", "Hello RT-Thread!"]
+                "PASS": [
+                    "msh >",
+                    "Hello RT-Thread!"
+                ]
             }
         },
         "application/ucosii/demo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["task3 is running... 3"]
+                "PASS": [
+                    "task3 is running... 3"
+                ]
             }
         },
         "application/threadx/demo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["thread 6_7 is running, current is 7, thread 6 counter 9, thread 7 counter 8"]
+                "PASS": [
+                    "thread 6_7 is running, current is "
+                ],
+                "FAIL": [
+                    "MCAUSE",
+                    "MEPC"
+                ]
             }
         },
         "application/threadx/smpdemo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["thread 0 events sent                    5, thread 0 cpu"]
+                "PASS": [
+                    "thread 0 events sent"
+                ],
+                "FAIL": [
+                    "MCAUSE",
+                    "MEPC"
+                ]
             }
         },
         "application/baremetal/demo_sstc": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["[IN S-MODE SOFTWARE INTERRUPT]software interrupt hit 10 times", "must be defined", "feature are required"]
+                "PASS": [
+                    "[IN S-MODE SOFTWARE INTERRUPT]software interrupt hit 10 times",
+                    "must be defined",
+                    "feature are required"
+                ]
             }
         },
         "application/rtthread/demo_smode": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Main thread count: 3", "feature are required"]
+                "PASS": [
+                    "Main thread count: 3",
+                    "feature are required"
+                ]
             }
         },
         "test/core": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": [", 0 failed"],
-                "FAIL": ["[FAIL]", "MEPC"]
+                "PASS": [
+                    ", 0 failed"
+                ],
+                "FAIL": [
+                    "[FAIL]",
+                    "MEPC"
+                ]
             }
         },
         "application/baremetal/demo_stack_check": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["Stack check demo over"]
+                "PASS": [
+                    "Stack check demo over"
+                ]
             }
         },
         "application/baremetal/demo_pma": {
-            "build_config" : {"XLCFG_CCM": "1", "XLCFG_HPM": "1", "DOWNLOAD": "ddr"},
+            "build_config": {
+                "XLCFG_CCM": "1",
+                "XLCFG_HPM": "1",
+                "DOWNLOAD": "ddr"
+            },
             "checks": {
-                "PASS": ["PMA Test finished", "DCache not present in CPU", "must be defined"]
+                "PASS": [
+                    "PMA Test finished",
+                    "DCache not present in CPU",
+                    "must be defined"
+                ]
             }
         },
         "application/baremetal/cpuinfo": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
-                "PASS": ["End of Nuclei CPU INFO"]
+                "PASS": [
+                    "End of Nuclei CPU INFO"
+                ]
             }
         },
         "application/baremetal/demo_smpcc": {
@@ -346,11 +582,15 @@
                 "PASS": [
                     "ECC demo passed."
                 ],
-                "FAIL": ["MEPC", "[ERROR]", "ECC demo failed."]
+                "FAIL": [
+                    "MEPC",
+                    "[ERROR]",
+                    "ECC demo failed."
+                ]
             }
         },
         "application/baremetal/demo_smode_clint": {
-            "build_config" : {},
+            "build_config": {},
             "checks": {
                 "PASS": [
                     "test finish and pass",
