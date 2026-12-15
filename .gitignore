@@ -75,3 +75,6 @@ Release/
 _obj_*
 # Nuclei SDK build configuration fingerprint
 .buildconfig
+
+# test matrix generated reports and logs (nsdk_matrix.py)
+run/
