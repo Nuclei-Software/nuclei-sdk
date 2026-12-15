@@ -88,6 +88,18 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
     ``mepc``/``ra``/``x5``-``x31``/``mstatus`` (``portCONTEXT_SIZE``) and optionally appends a vector block (``v0``-``v31`` plus
     ``vstart``/``vtype``/``vl``/``vcsr``, ``32 * vlenb + 6 * REGBYTES``) and an FP block (``f0``-``f31`` plus ``fcsr``,
     ``32 * FPREGBYTES + 4 * REGBYTES``, 16-byte aligned), so a thread which never touched FP or vector pays nothing.
+  - Add the ThreadX execution profile kit to both the UP and SMP Nuclei ports, enabled by
+    ``THREADX_EXECUTION_PROFILE=1``: the UP build uses ``TX_EXECUTION_PROFILE_ENABLE`` with
+    the 64-bit per-hart cycle counter, the SMP build uses ``TX_ENABLE_EXECUTION_CHANGE_NOTIFY``
+    with the global ``mtime`` counter and per-core arrays, and the ISR/thread switch hooks are
+    added to the GCC and IAR assembly and to ``port.c`` for both flavours.
+  - Add a ``threadx_execution_profile`` checkbox to ``OS/ThreadX/npk.yml`` so Nuclei Studio
+    projects pick up the matching kit source and define, and document the ``build.mk`` switch
+    in the port headers; the hooks compile to nothing when the kit is disabled.
+  - Fix the ThreadX UP port to clear ``_tx_thread_current_ptr`` while the core waits in the
+    idle WFI loop, saving and restoring the time slice around it: the execution profile kit
+    distinguishes idle from a running thread by this pointer, so a tick taken during idle
+    previously discarded the accumulated idle time and ``accounted`` only reached about 97%.
 
 * Application
 
@@ -124,6 +136,17 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
     message and exit instead, since the 100 series does not support S-mode; ``demo_eclic_stress``
     keeps running its M-mode part and skips the S-mode part, and ``demo_pmp`` verifies the M-mode
     side of the PMP entries, a non-locked entry does not restrict M-mode accesses.
+  - Add ``test/threadx/context_fp_rvv`` to check that FP and vector registers are preserved
+    across ThreadX thread switches and interrupts: each case fills the FP/vector registers with
+    a thread-specific pattern, yields or takes an interrupt, then verifies the pattern, with
+    UP and SMP configurations and a repeatable ``ITER`` soak setting.
+  - Add the ``test/threadx/execution_profile`` example for the ThreadX execution profile kit:
+    it prints per-thread, ISR, idle and accounted time each second, uses mcycle on UP and mtime
+    on SMP, and documents that the SMP getters are per-core arrays whose percentages are summed,
+    so values above 100% are expected on multi-core builds.
+  - Add the ``test/threadx/demo_module`` ThreadX module manager demo: the manager loads, starts,
+    stops, unloads and reloads a module image placed at ``0xA0400000``, with configuration-tagged
+    module artefacts and Nuclei Studio launch files for debugging both manager and module.
 
 * Build System
 
@@ -152,6 +175,10 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
   - Bump the ``sdkbuild`` image to 2026.10 and drop the NFS qemu workaround of ``run_smp_evalsoc``.
   - Bump the Nuclei toolchain and qemu downloaded by the GitHub action workflow to 2026.10.
   - Update the GitHub action workflow to ``actions/checkout@v7``, ``actions/cache@v6`` and ``actions/upload-artifact@v7`` for the Node.js 24 runtime.
+  - Add ``test/threadx/run_qemu_matrix.sh`` and ``test/threadx/run_board_matrix.sh`` to run the
+    ThreadX examples over the RV32/RV64, UP/SMP and profiling matrix on QEMU or on real boards,
+    with runboard-based board claim/flash/serial handling, per-case logs and a report recording
+    the exact make command, tool paths and output excerpt.
 
 V0.9.0
 ------
