@@ -208,6 +208,11 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
     configuration, omit ``-icount`` for SMP runs (``SMP > 1``) instead of passing the default
     ``-icount shift=0``, which stalls SMP guests. Uniprocessor runs keep the ``shift=0`` default,
     and an explicit ``ICOUNT_OPT`` (including ``shift=0`` or an empty value) is always honoured.
+  - Fix ``tools/scripts/misc/check_xlcz.sh`` so the ``sdk_check_xlcz`` CI job detects failures
+    again: parse the ``.dasm`` file from the ``Generated:`` line printed by the ``dasm`` target
+    instead of the old ``>`` redirection text, quote the file checks, report the saved build output
+    on real build errors and exit non-zero, and return from the application directory when skipping
+    a build that cannot link ``-lnmsis``.
 
 V0.9.0
 ------

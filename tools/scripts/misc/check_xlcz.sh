@@ -29,19 +29,23 @@ for ext in _xxlcz _zca_zcb_zcf_zcmp_zcmt_xxlcz ; do
             fi
             pushd $appdir > /dev/null
             make SILENT=1 clean > /dev/null
-            dasmfile=$(make SILENT=1 CORE=$core ARCH_EXT=$archext -j dasm 2>&1 | grep dasm | cut -d ">" -f2)
-            if [ "x$dasmfile" == "x" ] || [ ! -f $dasmfile ] ; then
-                errmsg=$(make SILENT=1 CORE=$core ARCH_EXT=$archext -j dasm 2>&1 | grep 'ld: cannot find -lnmsis')
-                if [ "x$errmsg" == "x" ] ; then
+            buildout=$(make SILENT=1 CORE=$core ARCH_EXT=$archext -j dasm 2>&1)
+            buildret=$?
+            dasmfile=$(printf '%s\n' "$buildout" | sed -n 's/^Generated: //p' | tr ' ' '\n' | grep '\.dasm$' | head -n 1)
+            if [ $buildret -ne 0 ] || [ -z "$dasmfile" ] || [ ! -f "$dasmfile" ] ; then
+                errmsg=$(printf '%s\n' "$buildout" | grep 'ld: cannot find -lnmsis')
+                if [ -z "$errmsg" ] ; then
                     echo "ERROR: Unable to build $appdir for CORE=$core ARCH_EXT=$archext"
-                    make SILENT=1 CORE=$core ARCH_EXT=$archext | grep "Error:"
+                    printf '%s\n' "$buildout" | grep "Error:"
+                    popd > /dev/null
                     exit 1
                 else
+                    popd > /dev/null
                     continue
                 fi
             else
-                xlczinscnt=$(cat $dasmfile | grep -e "xl\." | wc -l)
-                addibnecnt=$(cat $dasmfile | grep -e "xl\.addibne" | wc -l)
+                xlczinscnt=$(grep -e "xl\." "$dasmfile" | wc -l)
+                addibnecnt=$(grep -e "xl\.addibne" "$dasmfile" | wc -l)
             fi
             totaladdibnecnt=$(($addibnecnt+$totaladdibnecnt))
             echo "$appdir,$core$archext,$xlczinscnt,$addibnecnt"
