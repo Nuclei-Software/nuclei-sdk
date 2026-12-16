@@ -185,7 +185,10 @@ dasm: $(TARGET_ELF)
 	$(OBJCOPY) $< -O ihex $(TARGET).hex
 
 bin: $(TARGET_ELF)
-	$(OBJCOPY) --dump-section  .preamble=tmp_preamble.bin $<
+	# objcopy rewrites its input in place when no output file is given, which
+	# races with the objdump run of the parallel dasm goal; dump via a scratch
+	# output file so the real ELF is only read
+	$(OBJCOPY) --dump-section  .preamble=tmp_preamble.bin $< $(OBJDIR)/tmp_preamble.elf
 	$(OBJCOPY) -j .text -j .got -j .rodata $< -O binary tmp_content.bin
 ifeq ($(OS),Windows_NT)
 # Use windows copy to merge two binary
