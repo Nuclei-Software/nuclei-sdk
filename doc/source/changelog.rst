@@ -147,6 +147,11 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
   - Add the ``test/threadx/demo_module`` ThreadX module manager demo: the manager loads, starts,
     stops, unloads and reloads a module image placed at ``0xA0400000``, with configuration-tagged
     module artefacts and Nuclei Studio launch files for debugging both manager and module.
+  - Fix the parallel ``test/threadx/demo_module/module_sample`` build: ``objcopy --dump-section``
+    rewrites its input ELF in place when no output file is given, which races with the ``objdump``
+    run of the parallel ``dasm`` goal under ``make -j`` and intermittently fails with a
+    truncated ELF or ``file format not recognized``; pass a scratch output file so the real
+    ELF is only read.
 
 * Build System
 
@@ -179,6 +184,23 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
     ThreadX examples over the RV32/RV64, UP/SMP and profiling matrix on QEMU or on real boards,
     with runboard-based board claim/flash/serial handling, per-case logs and a report recording
     the exact make command, tool paths and output excerpt.
+  - Rework ``tools/scripts/nsdk_cli/configs/threadx_regression.json`` into a hardware configuration
+    paired with ``application.json`` that selects and checks the supported ThreadX QEMU matrix
+    combinations: RV32/RV64 on ``n900fd``/``nx900fd``, UP and SMP=2/4/8 as supported by each app,
+    execution profile off/on, ``context_fp_rvv`` with its per-architecture vector extension and
+    ``ITER=200``, ``regression_smp`` with SMP=4, DDR, and configurable timeouts per app. Add the
+    ``run_threadx`` CI job in the build stage to run this matrix, and remove the ThreadX tests
+    from the generic ``test.json`` and ``smp_application.json`` suites while keeping their checks
+    in ``application.json``.
+  - Allow a hardware configuration to replace the ``appdirs``/``appdirs_ignore`` lists of the
+    application configuration in ``nsdk_bench.py``, and support app-level
+    ``run_config.qemu.extra_opt`` in ``nsdk_builder.py`` for extra QEMU options. Use it in
+    ``application.json`` for ``test/threadx/demo_module/module_manager`` to set its QEMU timeout
+    and load the module sample at ``0xA0400000`` with ``-device loader``.
+  - In the ``nsdk_cli`` QEMU runner, when ``ICOUNT_OPT`` is not explicitly present in the build
+    configuration, omit ``-icount`` for SMP runs (``SMP > 1``) instead of passing the default
+    ``-icount shift=0``, which stalls SMP guests. Uniprocessor runs keep the ``shift=0`` default,
+    and an explicit ``ICOUNT_OPT`` (including ``shift=0`` or an empty value) is always honoured.
 
 V0.9.0
 ------
