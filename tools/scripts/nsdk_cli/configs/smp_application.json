@@ -29,12 +29,7 @@
         "application/baremetal/demo_cidu",
         "application/baremetal/smphello",
         "application/freertos/smpdemo",
-        "application/threadx/smpdemo",
-        "test/threadx/execution_profile",
-        "test/threadx/context_fp_rvv",
-        "test/threadx/regression_up",
-        "test/threadx/regression_smp",
-        "test/threadx/demo_module/module_manager"
+        "application/threadx/smpdemo"
     ],
     "appdirs_ignore": [],
     "appconfig": {
@@ -73,88 +68,6 @@
                 "FAIL": [
                     "MCAUSE",
                     "MEPC"
-                ]
-            }
-        },
-        "test/threadx/execution_profile": {
-            "build_config": {},
-            "checks": {
-                "PASS": [
-                    "  cpu: thread="
-                ],
-                "FAIL": [
-                    "MCAUSE",
-                    "MEPC",
-                    "illegal instruction"
-                ]
-            }
-        },
-        "test/threadx/context_fp_rvv": {
-            "build_config": {},
-            "checks": {
-                "PASS": [
-                    "context_fp_rvv result: PASS"
-                ],
-                "FAIL": [
-                    "context_fp_rvv result: FAIL",
-                    "MCAUSE",
-                    "MEPC",
-                    "illegal instruction"
-                ]
-            }
-        },
-        "test/threadx/regression_up": {
-            "build_config": {},
-            "checks": {
-                "PASS": [
-                    "Tests Passed:  94   Tests Failed:  0"
-                ],
-                "FAIL": [
-                    "Tests Failed:  1",
-                    "System Errors:   1",
-                    "MCAUSE",
-                    "MEPC"
-                ]
-            },
-            "run_config": {
-                "hardware": {
-                    "timeout": 300
-                }
-            }
-        },
-        "test/threadx/regression_smp": {
-            "build_config": {
-                "SMP": "4"
-            },
-            "checks": {
-                "PASS": [
-                    "Tests Passed:  107   Tests Failed:  0"
-                ],
-                "FAIL": [
-                    "Tests Failed:  1",
-                    "System Errors:   1",
-                    "MCAUSE",
-                    "MEPC"
-                ]
-            },
-            "run_config": {
-                "hardware": {
-                    "timeout": 600
-                }
-            }
-        },
-        "test/threadx/demo_module/module_manager": {
-            "build_config": {},
-            "checks": {
-                "PASS": [
-                    "Memory loaded module executed",
-                    "Hello world from the module manager demo 0"
-                ],
-                "FAIL": [
-                    "MCAUSE",
-                    "MEPC",
-                    "trap",
-                    "illegal instruction"
                 ]
             }
         }

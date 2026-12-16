@@ -686,6 +686,9 @@ class nsdk_runner(nsdk_builder):
                 qemu_extraopt = "%s -smp %s" % (qemu_extraopt, build_smp)
             if build_semihost: # use qemu semihosting, if program build with semihost feature
                 qemu_extraopt = "%s -semihosting " % (qemu_extraopt)
+            extra_opt = hwconfig.get("extra_opt", None)
+            if extra_opt:
+                qemu_extraopt = "%s %s" % (qemu_extraopt, str(extra_opt).strip())
             if qemu_machine is None:
                 if is_nuclei_evalsoc(build_soc):
                     machine = "nuclei_evalsoc"

@@ -238,7 +238,14 @@ class nsdk_bench(nsdk_runner):
 
 
 def merge_config(appcfg, hwcfg):
-    return merge_two_config(appcfg, hwcfg)
+    merged = merge_two_config(appcfg, hwcfg)
+    if isinstance(hwcfg, dict):
+        # a hw config may select its own application list and ignore list,
+        # replacing the ones inherited from the app config
+        for key in ("appdirs", "appdirs_ignore"):
+            if key in hwcfg:
+                merged[key] = copy.deepcopy(hwcfg[key])
+    return merged
 
 def merge_cmd_config(config, args_dict):
     return merge_config_with_args(config, args_dict)

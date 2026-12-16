@@ -1,98 +1,346 @@
 {
     "run_config": {
-        "target" : "qemu",
-        "hardware" : {
-            "baudrate": 115200,
-            "timeout": 60
-        },
+        "target": "qemu",
         "qemu": {
             "qemu32": "qemu-system-riscv32",
             "qemu64": "qemu-system-riscv64",
             "timeout": 240
         }
     },
+    "parallel": "-j",
     "build_target": "clean all",
     "build_config": {
         "SOC": "evalsoc",
         "BOARD": "nuclei_fpga_eval",
-        "DOWNLOAD": "ddr"
-    },
-    "build_configs": {
-        "n900": {"CORE": "n900"},
-        "n900f": {"CORE": "n900f", "ARCH_EXT": ""},
-        "n900fd": {"CORE": "n900fd", "ARCH_EXT": ""},
-        "nx900": {"CORE": "nx900"},
-        "nx900f": {"CORE": "nx900f", "ARCH_EXT": ""},
-        "nx900fd": {"CORE": "nx900fd", "ARCH_EXT": ""}
-    },
-    "checks": {
-        "PASS": ["will not run"],
-        "FAIL": ["MEPC", "ERROR"]
+        "DOWNLOAD": "ddr",
+        "SIMU": "qemu",
+        "STDCLIB": "newlib_small",
+        "ARCH_EXT": "",
+        "ICOUNT_OPT": ""
     },
     "appdirs": [
+        "application/threadx/demo",
+        "application/threadx/smpdemo",
+        "test/threadx/execution_profile",
+        "test/threadx/context_fp_rvv",
         "test/threadx/regression_up",
-        "test/threadx/regression_smp"
+        "test/threadx/regression_smp",
+        "test/threadx/demo_module/module_manager"
     ],
-    "appdirs_ignore": [
-    ],
+    "appdirs_ignore": [],
     "appconfig": {
+        "application/threadx/demo": {
+            "build_configs": {
+                "demo_rv32_up_prof0": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "demo_rv32_up_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "demo_rv64_up_prof0": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "demo_rv64_up_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                }
+            },
+            "run_config": {
+                "qemu": {
+                    "timeout": 120
+                }
+            }
+        },
+        "application/threadx/smpdemo": {
+            "build_configs": {
+                "smpdemo_rv32_smp2_prof0": {
+                    "CORE": "n900fd",
+                    "SMP": "2",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "smpdemo_rv32_smp2_prof1": {
+                    "CORE": "n900fd",
+                    "SMP": "2",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "smpdemo_rv32_smp4_prof0": {
+                    "CORE": "n900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "smpdemo_rv32_smp4_prof1": {
+                    "CORE": "n900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "smpdemo_rv64_smp2_prof0": {
+                    "CORE": "nx900fd",
+                    "SMP": "2",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "smpdemo_rv64_smp2_prof1": {
+                    "CORE": "nx900fd",
+                    "SMP": "2",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "smpdemo_rv64_smp4_prof0": {
+                    "CORE": "nx900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "smpdemo_rv64_smp4_prof1": {
+                    "CORE": "nx900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                }
+            },
+            "run_config": {
+                "qemu": {
+                    "timeout": 120
+                }
+            }
+        },
+        "test/threadx/execution_profile": {
+            "build_configs": {
+                "execution_profile_rv32_up_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "execution_profile_rv32_smp2_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "2"
+                },
+                "execution_profile_rv32_smp4_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "4"
+                },
+                "execution_profile_rv64_up_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "execution_profile_rv64_smp2_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "2"
+                },
+                "execution_profile_rv64_smp4_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "4"
+                }
+            },
+            "run_config": {
+                "qemu": {
+                    "timeout": 120
+                }
+            }
+        },
         "test/threadx/regression_up": {
-            "build_config" : {},
-            "checks": {
-                "PASS": [
-                    "Tests Failed:  0    System Errors:   0"
-                ],
-                "FAIL": [
-                    "Tests Failed:  1",
-                    "Tests Failed:  2",
-                    "Tests Failed:  3",
-                    "Tests Failed:  4",
-                    "Tests Failed:  5",
-                    "Tests Failed:  6",
-                    "Tests Failed:  7",
-                    "Tests Failed:  8",
-                    "Tests Failed:  9",
-                    "System Errors:   1",
-                    "System Errors:   2",
-                    "System Errors:   3",
-                    "System Errors:   4",
-                    "System Errors:   5",
-                    "System Errors:   6",
-                    "System Errors:   7",
-                    "System Errors:   8",
-                    "System Errors:   9"
-                ]
+            "build_configs": {
+                "regression_up_rv32_up_prof0": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "regression_up_rv32_up_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "regression_up_rv64_up_prof0": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "regression_up_rv64_up_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                }
+            },
+            "run_config": {
+                "qemu": {
+                    "timeout": 900
+                }
             }
         },
         "test/threadx/regression_smp": {
-            "build_config" : {
-                "SMP": "4",
-                "THREADX_CORE0_ONLY": "1"
+            "build_configs": {
+                "regression_smp_rv32_smp4_prof0": {
+                    "CORE": "n900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "regression_smp_rv32_smp4_prof1": {
+                    "CORE": "n900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "regression_smp_rv64_smp4_prof0": {
+                    "CORE": "nx900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "regression_smp_rv64_smp4_prof1": {
+                    "CORE": "nx900fd",
+                    "SMP": "4",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                }
             },
-            "checks": {
-                "PASS": [
-                    "Tests Failed:  0    System Errors:   0"
-                ],
-                "FAIL": [
-                    "Tests Failed:  1",
-                    "Tests Failed:  2",
-                    "Tests Failed:  3",
-                    "Tests Failed:  4",
-                    "Tests Failed:  5",
-                    "Tests Failed:  6",
-                    "Tests Failed:  7",
-                    "Tests Failed:  8",
-                    "Tests Failed:  9",
-                    "System Errors:   1",
-                    "System Errors:   2",
-                    "System Errors:   3",
-                    "System Errors:   4",
-                    "System Errors:   5",
-                    "System Errors:   6",
-                    "System Errors:   7",
-                    "System Errors:   8",
-                    "System Errors:   9"
-                ]
+            "run_config": {
+                "qemu": {
+                    "timeout": 1200
+                }
+            }
+        },
+        "test/threadx/context_fp_rvv": {
+            "build_configs": {
+                "context_fp_rvv_rv32_up_prof0": {
+                    "CORE": "n900fd",
+                    "ARCH_EXT": "_zve32f_zvl128b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "context_fp_rvv_rv32_smp4_prof0": {
+                    "CORE": "n900fd",
+                    "ARCH_EXT": "_zve32f_zvl128b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "4"
+                },
+                "context_fp_rvv_rv32_smp8_prof0": {
+                    "CORE": "n900fd",
+                    "ARCH_EXT": "_zve32f_zvl128b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "8"
+                },
+                "context_fp_rvv_rv32_up_prof1": {
+                    "CORE": "n900fd",
+                    "ARCH_EXT": "_zve32f_zvl128b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "context_fp_rvv_rv32_smp4_prof1": {
+                    "CORE": "n900fd",
+                    "ARCH_EXT": "_zve32f_zvl128b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "4"
+                },
+                "context_fp_rvv_rv32_smp8_prof1": {
+                    "CORE": "n900fd",
+                    "ARCH_EXT": "_zve32f_zvl128b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "8"
+                },
+                "context_fp_rvv_rv64_up_prof0": {
+                    "CORE": "nx900fd",
+                    "ARCH_EXT": "v_zvl512b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "context_fp_rvv_rv64_smp4_prof0": {
+                    "CORE": "nx900fd",
+                    "ARCH_EXT": "v_zvl512b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "4"
+                },
+                "context_fp_rvv_rv64_smp8_prof0": {
+                    "CORE": "nx900fd",
+                    "ARCH_EXT": "v_zvl512b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "8"
+                },
+                "context_fp_rvv_rv64_up_prof1": {
+                    "CORE": "nx900fd",
+                    "ARCH_EXT": "v_zvl512b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "context_fp_rvv_rv64_smp4_prof1": {
+                    "CORE": "nx900fd",
+                    "ARCH_EXT": "v_zvl512b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "4"
+                },
+                "context_fp_rvv_rv64_smp8_prof1": {
+                    "CORE": "nx900fd",
+                    "ARCH_EXT": "v_zvl512b",
+                    "ITER": "200",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "8"
+                }
+            },
+            "run_config": {
+                "qemu": {
+                    "timeout": 240
+                }
+            }
+        },
+        "test/threadx/demo_module/module_manager": {
+            "build_configs": {
+                "module_manager_rv32_up_prof0": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "module_manager_rv32_up_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "module_manager_rv32_smp2_prof0": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "2"
+                },
+                "module_manager_rv32_smp2_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "2"
+                },
+                "module_manager_rv32_smp4_prof0": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "4"
+                },
+                "module_manager_rv32_smp4_prof1": {
+                    "CORE": "n900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "4"
+                },
+                "module_manager_rv64_up_prof0": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "0"
+                },
+                "module_manager_rv64_up_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1"
+                },
+                "module_manager_rv64_smp2_prof0": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "2"
+                },
+                "module_manager_rv64_smp2_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "2"
+                },
+                "module_manager_rv64_smp4_prof0": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "0",
+                    "SMP": "4"
+                },
+                "module_manager_rv64_smp4_prof1": {
+                    "CORE": "nx900fd",
+                    "THREADX_EXECUTION_PROFILE": "1",
+                    "SMP": "4"
+                }
             }
         }
     }

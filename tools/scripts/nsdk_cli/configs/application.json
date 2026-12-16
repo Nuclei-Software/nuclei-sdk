@@ -106,6 +106,12 @@
         },
         "test/threadx/demo_module/module_manager": {
             "build_config": {},
+            "run_config": {
+                "qemu": {
+                    "timeout": 180,
+                    "extra_opt": "-device loader,file=test/threadx/demo_module/module_sample/threadx_module_sample.bin,addr=0xA0400000"
+                }
+            },
             "checks": {
                 "PASS": [
                     "Memory loaded module executed",
