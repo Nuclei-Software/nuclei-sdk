@@ -29,6 +29,12 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
   - Add the ``rnmi_entry`` (GCC and IAR) RNMI/double trap entry in ``intexc_evalsoc.S``. The GPR context is always saved in software, because the ECLIC hardware auto context save (``ECLIC_HWCTX=1``) only applies to the mtvec path and an RNMI is taken through ``CSR_MNVEC``.
   - Add ``DoubleTrap_EXCn`` (16) to the ``EXCn`` enum in ``evalsoc.h``.
   - Update correct gd32vw55x SVD file.
+  - Fix SMP non-boot harts terminating the simulation when returning from ``smp_main()``:
+    ``_postmain_fini()`` in ``system_evalsoc.c`` now parks non-boot harts in ``WFI`` so only
+    the boot hart calls ``simulation_exit()``. Previously every hart called it, so on QEMU
+    MTTCG a non-boot hart could exit the simulation before the boot hart printed its output
+    (seen as empty/garbled output and a timeout in ``application/baremetal/demo_cidu`` when
+    ``-icount`` is not passed).
 
 * NMSIS
 

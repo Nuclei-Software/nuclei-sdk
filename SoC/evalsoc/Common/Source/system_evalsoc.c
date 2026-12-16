@@ -1858,13 +1858,25 @@ void _premain_init(void)
  * \brief finish function after main
  * \param [in]  status     status code return from main
  * \details
- * This function is executed right after main function.
+ * This function is executed right after main function on every hart.
  * For RISC-V gnu toolchain, _fini function might not be called
  * by __libc_fini_array function, so we defined a new function
  * to do initialization
+ *
+ * In SMP builds all harts call this function when smp_main returns. Only the
+ * boot hart may finish the simulation; the other harts must park here so
+ * they cannot call simulation_exit() ahead of the boot hart (which drops the
+ * boot hart output on QEMU MTTCG).
  */
 void _postmain_fini(int status)
 {
+#if defined(SMP_CPU_CNT) && (SMP_CPU_CNT > 1)
+    if (__get_local_hart_id() != BOOT_HARTID) {
+        while (1) {
+            __WFI();
+        }
+    }
+#endif
 #if defined(CODESIZE) && (CODESIZE == 1)
 #ifdef CFG_SIMULATION
     SIMULATION_EXIT(status);
