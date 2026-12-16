@@ -674,7 +674,16 @@ class nsdk_runner(nsdk_builder):
             if build_config.get("SEMIHOST", "") != "":
                 build_semihost = True
 
-            icount_opt = build_config.get("ICOUNT_OPT", "shift=0")
+            if "ICOUNT_OPT" in build_config:
+                icount_opt = build_config.get("ICOUNT_OPT")
+            else:
+                # Default icount shift=0 stalls SMP guests on QEMU, so only use
+                # it for uniprocessor runs unless SMP requests ICOUNT_OPT explicitly
+                try:
+                    smp_cnt = int(str(build_smp).strip())
+                except (TypeError, ValueError):
+                    smp_cnt = 1
+                icount_opt = "" if smp_cnt > 1 else "shift=0"
             if icount_opt is None:
                 icount_opt = ""
             else:
