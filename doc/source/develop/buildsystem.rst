@@ -1229,24 +1229,41 @@ ICOUNT_OPT
 
     This variable is added in 0.9.0 release.
 
-**ICOUNT_OPT** variable is used to control QEMU instruction count timing emulation behavior.
+**ICOUNT_OPT** variable controls the QEMU ``-icount`` option for instruction count timing
+emulation when running applications on `Nuclei Qemu Evalsoc`_.
 
-This variable sets the QEMU ``-icount`` option for timing emulation when running applications
-on `Nuclei Qemu Evalsoc`_. The default value is ``shift=0``, which means each virtual instruction
-executed equals one host clock cycle.
+The default value depends on **SMP**:
 
-You can customize this variable to achieve different timing behaviors:
+* **Uniprocessor builds** (``SMP`` not defined or ``SMP=1``): the default is ``shift=0``
+  (each virtual instruction equals one host clock cycle).
+* **SMP builds** (``SMP > 1``): the default is empty, so no ``-icount`` option is passed to
+  QEMU. The ``shift=0`` default stalls SMP guests and is therefore not enabled implicitly.
+* **Explicit value**: if ``ICOUNT_OPT`` is passed on the make command line (for example
+  ``ICOUNT_OPT=shift=0`` for an SMP build), it is always used as is, regardless of ``SMP``.
 
-* **Default (shift=0)**: Each virtual instruction = 1 host clock cycle (fastest execution)
+The accepted values include:
+
+* **shift=0**: Each virtual instruction = 1 host clock cycle (fastest execution)
 * **shift=1**: Each virtual instruction = 2 host clock cycles (slower execution)
 * **Empty ("")**: Disable icount feature entirely
+
+The ``ICOUNT_OPT`` default and the ``-icount`` option are handled in ``SoC/evalsoc/qemu.mk``
+together with the other QEMU options. The Nuclei Studio board option ``icount_opt`` defaults
+to ``auto`` with the same behavior (``shift=0`` for UP, no ``-icount`` for SMP); set it to an explicit value such as
+``shift=0`` or ``shift=1`` to override it, or clear it to disable the option.
 
 Example usage:
 
 .. code-block:: shell
 
-    # Run with default icount setting (shift=0)
-    make SOC=evalsoc run_qemu
+    # Uniprocessor: defaults to -icount shift=0
+    make SOC=evalsoc CORE=n300fd run_qemu
+
+    # SMP: defaults to no -icount
+    make SOC=evalsoc CORE=nx900fd SMP=4 run_qemu
+
+    # SMP: explicitly force icount shift=0
+    make SOC=evalsoc CORE=nx900fd SMP=4 ICOUNT_OPT=shift=0 run_qemu
 
     # Run with slower timing (shift=1)
     make SOC=evalsoc ICOUNT_OPT=shift=1 run_qemu

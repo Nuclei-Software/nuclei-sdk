@@ -40,3 +40,16 @@ ifneq ($(SEMIHOST),)
 QEMU_OPT += -semihosting
 endif
 
+## ICOUNT_OPT: QEMU instruction count option for timing emulation
+## Default: shift=0 (each virtual instruction = 1 host clock cycle) for
+##          uniprocessor builds; empty (no -icount) when SMP > 1 is defined,
+##          because shift=0 stalls SMP guests on QEMU
+## An explicit ICOUNT_OPT value always overrides the default, even for SMP
+## Examples: ICOUNT_OPT=shift=1 for slower timing, ICOUNT_OPT="" to disable icount
+## See https://www.qemu.org/docs/master/system/invocation.html
+ICOUNT_OPT ?= $(if $(filter-out 1,$(strip $(SMP))),,shift=0)
+
+# Add QEMU icount option for timing emulation
+ifneq ($(ICOUNT_OPT),)
+QEMU_OPT += -icount $(ICOUNT_OPT)
+endif

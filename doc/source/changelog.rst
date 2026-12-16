@@ -168,6 +168,13 @@ This is release version of ``1.0.0`` of Nuclei SDK, which is still under develop
   - Update the build system document (and ``SoC/evalsoc/build.mk`` comments) for the clarified
     ``BOOT_HARTID`` (local hart id) / ``HARTID_OFS`` (hart index offset) semantics, see the SoC
     section above.
+  - Make the QEMU ``ICOUNT_OPT`` default depend on ``SMP``: uniprocessor builds keep ``shift=0``,
+    while SMP builds (``SMP > 1``) default to no ``-icount`` because ``shift=0`` stalls SMP guests;
+    an explicit ``ICOUNT_OPT`` is always honored. Move the ``ICOUNT_OPT`` default and the
+    ``-icount`` QEMU option assembly from ``Build/Makefile.base``/``Build/Makefile.conf`` into
+    ``SoC/evalsoc/qemu.mk`` next to the other evalsoc QEMU options, and change the Nuclei Studio
+    board option ``icount_opt`` default to ``auto`` with the same UP/SMP behavior (empty disables
+    it, other explicit values override it).
 
 * Tools
 
