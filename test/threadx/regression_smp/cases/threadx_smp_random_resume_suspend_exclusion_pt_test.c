@@ -2274,20 +2274,20 @@ UINT        status;
                 thread_ptr = _smp_randomized_source_array[source_index];
 
                 /* Is this thread already in the test array?  */
-                j =  0;
-                while (j < TX_THREAD_SMP_MAX_CORES*2)
+                for (j = 0; j < TX_THREAD_SMP_MAX_CORES*2; j++)
                 {
                     /* Is the entry NULL?  */
                     if (_smp_randomized_test_array[j] == TX_NULL)
                     {
-                        j =  (TX_THREAD_SMP_MAX_CORES*2);
+                        break;
                     }
-                    
+
                     /* Determine if we have a duplicate.  */
                     if (_smp_randomized_test_array[j] == thread_ptr)
-						thread_ptr =  TX_NULL;
-                
-                    j++;
+                    {
+                        thread_ptr = TX_NULL;
+                        break;
+                    }
                 }
               
              } while (thread_ptr == TX_NULL);
