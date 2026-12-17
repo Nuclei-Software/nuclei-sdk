@@ -190,7 +190,7 @@
             },
             "run_config": {
                 "qemu": {
-                    "timeout": 1800
+                    "timeout": 600
                 }
             }
         },
